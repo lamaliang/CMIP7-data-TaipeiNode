@@ -42,12 +42,12 @@
     renderNodes(S);
     initSearch(D);
   }).catch((e) => {
-    $("#stamp").textContent = "資料載入失敗";
-    $("#kpis").innerHTML = `<div class="loading">無法載入資料（${esc(e.message)}）</div>`;
+    $("#stamp").textContent = "Failed to load data";
+    $("#kpis").innerHTML = `<div class="loading">Could not load data (${esc(e.message)})</div>`;
   });
 
   function renderStamp(S) {
-    $("#stamp").innerHTML = `資料更新 <b>${esc(S.generated)}</b><br>ESGF 清單 ${esc(S.esgf_time)}（台北時間）`;
+    $("#stamp").innerHTML = `Updated <b>${esc(S.generated)}</b><br>ESGF catalogue ${esc(S.esgf_time)} (Taipei time, UTC+8)`;
     $("#footStamp").textContent = "updated " + S.generated + " (UTC+8)";
   }
 
@@ -65,15 +65,15 @@
       }
       if (ref) {
         const h = (tl - new Date(ref[0].replace(" ", "T"))) / 3600e3;
-        grow = `近 ${Math.round(h)} 小時本地 +${fmtTB(last[2] - ref[2])} TB`;
+        grow = `+${fmtTB(last[2] - ref[2])} TB in the last ${Math.round(h)} h`;
       }
     }
     const seg = (a, b, c) => `<div class="bar"><i style="width:${pct(a, c)}%;background:var(--ok)"></i>${b ? `<i style="width:${pct(b, c)}%;background:var(--part)"></i>` : ""}</div>`;
     $("#kpis").innerHTML = [
-      kpi("本地資料量", `${fmtTB(T[6])} <small>/ ${fmtTB(T[5])} TB</small>`, `${fmtPct(T[6], T[5])} · ${grow}`, seg(T[6], 0, T[5])),
-      kpi("完整 dataset", `${fmtN(T[1])} <small>/ ${fmtN(T[0])}</small>`, `${fmtPct(T[1], T[0])} · 部分下載 ${fmtN(T[2])}`, seg(T[1], T[2], T[0])),
-      kpi("檔案", `${fmtN(T[4])} <small>/ ${fmtN(T[3])}</small>`, `${fmtPct(T[4], T[3])}`, seg(T[4], 0, T[3])),
-      kpi("變數（branded × 頻率）", `${fmtN(T[8])} <small>/ ${fmtN(T[7])}</small>`, "本地至少有一個完整 dataset", seg(T[8], 0, T[7])),
+      kpi("Data volume on site", `${fmtTB(T[6])} <small>/ ${fmtTB(T[5])} TB</small>`, `${fmtPct(T[6], T[5])} · ${grow}`, seg(T[6], 0, T[5])),
+      kpi("Complete datasets", `${fmtN(T[1])} <small>/ ${fmtN(T[0])}</small>`, `${fmtPct(T[1], T[0])} · partial ${fmtN(T[2])}`, seg(T[1], T[2], T[0])),
+      kpi("Files", `${fmtN(T[4])} <small>/ ${fmtN(T[3])}</small>`, `${fmtPct(T[4], T[3])}`, seg(T[4], 0, T[3])),
+      kpi("Variables (branded × frequency)", `${fmtN(T[8])} <small>/ ${fmtN(T[7])}</small>`, "with at least one complete dataset", seg(T[8], 0, T[7])),
     ].join("");
   }
   function kpi(lab, val, det, bar) {
@@ -84,8 +84,8 @@
   function renderHistory(S) {
     const H = (S.history || []).map((h) => ({ t: new Date(h[0].replace(" ", "T")), esgf: h[1] / TB, local: h[2] / TB, raw: h }));
     const box = $("#histChart");
-    $("#histLegend").innerHTML = `<span><i style="background:var(--s-esgf)"></i>ESGF 總量</span><span><i style="background:var(--s-local)"></i>本地</span>`;
-    if (H.length < 2) { box.innerHTML = `<div class="loading">資料點不足</div>`; return; }
+    $("#histLegend").innerHTML = `<span><i style="background:var(--s-esgf)"></i>ESGF total</span><span><i style="background:var(--s-local)"></i>On site</span>`;
+    if (H.length < 2) { box.innerHTML = `<div class="loading">Not enough data points</div>`; return; }
     const draw = () => {
       const W = box.clientWidth, Hh = box.clientHeight, m = { l: 52, r: 16, t: 10, b: 28 };
       const iw = W - m.l - m.r, ih = Hh - m.t - m.b;
@@ -96,7 +96,7 @@
       const yt = ticks(ymax, 5);
       const xt = dateTicks(t0, t1, Math.max(2, Math.floor(iw / 90)));
       const path = (k) => H.map((d, i) => (i ? "L" : "M") + x(d.t).toFixed(1) + "," + y(d[k]).toFixed(1)).join("");
-      box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="ESGF 總量與本地資料量隨時間變化">
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="ESGF total and on-site data volume over time">
         <g class="grid">${yt.map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/>`).join("")}</g>
         <g class="axis">${yt.map((v) => `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v} TB</text>`).join("")}
           ${xt.map((t) => `<text x="${x(t)}" y="${Hh - 8}" text-anchor="middle">${t.getMonth() + 1}/${t.getDate()}</text>`).join("")}
@@ -122,8 +122,8 @@
         const h = best.raw;
         showTip(`<b>${esc(h[0])}</b>
           <div class="row"><span><i class="sw" style="background:var(--s-esgf)"></i>ESGF</span><span>${fmtTB(h[1])} TB</span></div>
-          <div class="row"><span><i class="sw" style="background:var(--s-local)"></i>本地</span><span>${fmtTB(h[2])} TB（${fmtPct(h[2], h[1])}）</span></div>
-          <div class="row"><span>完整 dataset</span><span>${fmtN(h[6])} / ${fmtN(h[5])}</span></div>`, ev.clientX, ev.clientY);
+          <div class="row"><span><i class="sw" style="background:var(--s-local)"></i>On site</span><span>${fmtTB(h[2])} TB (${fmtPct(h[2], h[1])})</span></div>
+          <div class="row"><span>Complete datasets</span><span>${fmtN(h[6])} / ${fmtN(h[5])}</span></div>`, ev.clientX, ev.clientY);
       });
       hit.addEventListener("mouseleave", () => { hideTip(); [hx, c1, c2].forEach((e) => e.setAttribute("visibility", "hidden")); });
     };
@@ -152,7 +152,7 @@
       if (g && g.act === act) g.n++; else groups.push({ act, n: 1 });
     }
     let h = `<thead><tr><th></th>${groups.map((g) => `<th class="act" colspan="${g.n}">${esc(g.act)}</th>`).join("")}<th class="act">all</th></tr>
-      <tr><th></th>${exps.map(([e]) => `<th><div>${esc(e)}</div></th>`).join("")}<th class="tot"><div>全部</div></th></tr></thead><tbody>`;
+      <tr><th></th>${exps.map(([e]) => `<th><div>${esc(e)}</div></th>`).join("")}<th class="tot"><div>All</div></th></tr></thead><tbody>`;
     for (const m of models) {
       h += `<tr><th>${esc(m[0])}</th>`;
       for (const [e] of exps) {
@@ -171,11 +171,11 @@
       if (!td) return hideTip();
       const c = cells.get(td.dataset.m + "|" + td.dataset.e);
       showTip(`<b>${esc(c[0])} · ${esc(c[1])}</b>
-        <div class="row"><span>完整 dataset</span><span>${fmtN(c[3])} / ${fmtN(c[2])}（${fmtPct(c[3], c[2])}）</span></div>
-        <div class="row"><span>部分下載</span><span>${fmtN(c[4])}</span></div>
-        <div class="row"><span>資料量</span><span>${fmtTB(c[8])} / ${fmtTB(c[7])} TB</span></div>
-        <div class="row"><span>系集（完整/全部）</span><span>${c[12]} / ${c[11]}</span></div>
-        <div class="row"><span>變數（完整/全部）</span><span>${c[10]} / ${c[9]}</span></div>`, ev.clientX, ev.clientY);
+        <div class="row"><span>Complete datasets</span><span>${fmtN(c[3])} / ${fmtN(c[2])} (${fmtPct(c[3], c[2])})</span></div>
+        <div class="row"><span>Partial</span><span>${fmtN(c[4])}</span></div>
+        <div class="row"><span>Volume</span><span>${fmtTB(c[8])} / ${fmtTB(c[7])} TB</span></div>
+        <div class="row"><span>Members (complete / all)</span><span>${c[12]} / ${c[11]}</span></div>
+        <div class="row"><span>Variables (complete / all)</span><span>${c[10]} / ${c[9]}</span></div>`, ev.clientX, ev.clientY);
     });
     tbl.addEventListener("mouseleave", hideTip);
     tbl.addEventListener("click", (ev) => {
@@ -188,7 +188,7 @@
 
   /* ---------- nodes ---------- */
   function renderNodes(S) {
-    let h = `<thead><tr><th>節點</th><th class="num">檔案（本地/全部）</th><th class="num">資料量（本地/全部）</th><th class="num">比例</th><th class="num">尚缺</th></tr></thead><tbody>`;
+    let h = `<thead><tr><th>Data node</th><th class="num">Files (on site / all)</th><th class="num">Volume (on site / all)</th><th class="num">Share</th><th class="num">Remaining</th></tr></thead><tbody>`;
     for (const [host, nf, nl, sz, szl] of S.hosts) {
       h += `<tr><td class="mono">${esc(host)}</td><td class="num">${fmtN(nl)} / ${fmtN(nf)}</td><td class="num">${fmtTB(szl)} / ${fmtTB(sz)} TB</td><td class="num">${fmtPct(szl, sz)}</td><td class="num">${fmtTB(sz - szl)} TB</td></tr>`;
     }
@@ -202,7 +202,7 @@
     const F = ["model", "exp", "freq", "member", "region"]; // select facets
     const sel = Object.fromEntries(F.map((k) => [k, $("#f-" + k)]));
     const fVar = $("#f-var"), fStatus = $("#f-status");
-    const labels = { model: "全部模式", exp: "全部實驗", freq: "全部頻率", member: "全部系集", region: "全部區域" };
+    const labels = { model: "All sources", exp: "All experiments", freq: "All frequencies", member: "All members", region: "All regions" };
     const order = Object.fromEntries(F.map((k) => [k, dims[k].map((_, i) => i).sort((a, b) => natural(dims[k][a], dims[k][b]))]));
     // frequency in a sensible order
     const fo = ["yr", "fx", "mon", "day"]; order.freq.sort((a, b) => (fo.indexOf(dims.freq[a]) + 99) % 99 - (fo.indexOf(dims.freq[b]) + 99) % 99);
@@ -212,7 +212,7 @@
     const PAGE = 50;
     let filtered = [];
     const statusOf = (r) => (r[C.nl] === r[C.nf] ? "complete" : r[C.nl] === 0 ? "missing" : "partial");
-    const statusLab = { complete: "完整", partial: "部分", missing: "未下載" };
+    const statusLab = { complete: "Complete", partial: "Partial", missing: "Not yet" };
 
     // URL -> state
     const qp = new URLSearchParams(location.search);
@@ -268,12 +268,12 @@
       }
       fVar.classList.toggle("active", !!st.var);
       fStatus.classList.toggle("active", !!st.status);
-      $("#resultSum").innerHTML = ds ? `<span><b>${fmtN(ds)}</b> 個 dataset</span>
-        <span>完整 <b>${fmtN(dsl)}</b>（${fmtPct(dsl, ds)}）· 部分 <b>${fmtN(dsp)}</b> · 未下載 <b>${fmtN(ds - dsl - dsp)}</b></span>
-        <span>檔案 <b>${fmtN(nl)}</b> / ${fmtN(nf)}</span>
-        <span>資料量 <b>${fmtSize(szl)}</b> / ${fmtSize(sz)}</span>
-        <div class="bar" title="完整 / 部分"><i style="width:${pct(dsl, ds)}%;background:var(--ok)"></i><i style="width:${pct(dsp, ds)}%;background:var(--part)"></i></div>`
-        : `<span>沒有符合條件的 dataset</span>`;
+      $("#resultSum").innerHTML = ds ? `<span><b>${fmtN(ds)}</b> datasets</span>
+        <span>complete <b>${fmtN(dsl)}</b> (${fmtPct(dsl, ds)}) · partial <b>${fmtN(dsp)}</b> · not yet <b>${fmtN(ds - dsl - dsp)}</b></span>
+        <span>files <b>${fmtN(nl)}</b> / ${fmtN(nf)}</span>
+        <span>volume <b>${fmtSize(szl)}</b> / ${fmtSize(sz)}</span>
+        <div class="bar" title="complete / partial"><i style="width:${pct(dsl, ds)}%;background:var(--ok)"></i><i style="width:${pct(dsp, ds)}%;background:var(--part)"></i></div>`
+        : `<span>No matching datasets</span>`;
       sortRows();
       st.page = Math.min(st.page, Math.max(0, Math.ceil(filtered.length / PAGE) - 1));
       renderTable();
@@ -301,7 +301,7 @@
 
     function renderTable() {
       const tb = $("#results tbody");
-      if (!filtered.length) { tb.innerHTML = `<tr><td colspan="10" class="empty">沒有符合條件的 dataset，試著放寬條件。</td></tr>`; $("#pager").innerHTML = ""; return; }
+      if (!filtered.length) { tb.innerHTML = `<tr><td colspan="10" class="empty">No matching datasets. Try relaxing the filters.</td></tr>`; $("#pager").innerHTML = ""; return; }
       const a = st.page * PAGE, page = filtered.slice(a, a + PAGE);
       tb.innerHTML = page.map((r) => {
         const s = statusOf(r);
@@ -312,11 +312,11 @@
           <td><span class="badge ${s}">${statusLab[s]}</span></td></tr>`;
       }).join("");
       const pages = Math.ceil(filtered.length / PAGE);
-      $("#pager").innerHTML = `<span>第 ${fmtN(a + 1)}–${fmtN(Math.min(a + PAGE, filtered.length))} 筆，共 ${fmtN(filtered.length)} 筆</span>
-        <span class="btns"><button type="button" data-p="0"${st.page ? "" : " disabled"}>« 第一頁</button>
-        <button type="button" data-p="${st.page - 1}"${st.page ? "" : " disabled"}>‹ 上一頁</button>
-        <button type="button" data-p="${st.page + 1}"${st.page < pages - 1 ? "" : " disabled"}>下一頁 ›</button>
-        <button type="button" data-p="${pages - 1}"${st.page < pages - 1 ? "" : " disabled"}>最後 »</button></span>`;
+      $("#pager").innerHTML = `<span>${fmtN(a + 1)}–${fmtN(Math.min(a + PAGE, filtered.length))} of ${fmtN(filtered.length)}</span>
+        <span class="btns"><button type="button" data-p="0"${st.page ? "" : " disabled"}>« First</button>
+        <button type="button" data-p="${st.page - 1}"${st.page ? "" : " disabled"}>‹ Prev</button>
+        <button type="button" data-p="${st.page + 1}"${st.page < pages - 1 ? "" : " disabled"}>Next ›</button>
+        <button type="button" data-p="${pages - 1}"${st.page < pages - 1 ? "" : " disabled"}>Last »</button></span>`;
     }
 
     function syncUrl() {

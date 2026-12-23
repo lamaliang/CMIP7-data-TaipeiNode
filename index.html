@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 CLIVAR CMIP7 Hackathon Data Archive (Taipei Node)</title>
-<meta name="description" content="CMIP7 hackathon 資料庫現況：本地已下載 vs ESGF，可依模式、實驗、變數、頻率、系集搜尋 dataset。">
+<meta name="description" content="CMIP7 data held at the Taipei node of the 2027 CLIVAR CMIP7 Hackathon, compared with ESGF. Search datasets by variable, experiment, source, frequency and member.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -19,17 +19,17 @@
       </div>
       <div>
         <h1>2027 CLIVAR CMIP7 Hackathon Data Archive <span class="node">(Taipei Node)</span></h1>
-        <p class="sub">本地資料庫現況與 dataset 搜尋 · yr / fx / mon / day</p>
+        <p class="sub">Archive status and dataset search · yr / fx / mon / day</p>
       </div>
     </div>
-    <div class="stamp" id="stamp">載入中…</div>
+    <div class="stamp" id="stamp">Loading…</div>
   </div>
-  <nav class="tabs wrap" aria-label="頁面區塊">
-    <a href="#overview">總覽</a>
-    <a href="#search">搜尋</a>
-    <a href="#matrix">模式 × 實驗</a>
-    <a href="#nodes">資料節點</a>
-    <a href="#about">說明</a>
+  <nav class="tabs wrap" aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#search">Search</a>
+    <a href="#matrix">Source × Experiment</a>
+    <a href="#nodes">Data nodes</a>
+    <a href="#about">About</a>
   </nav>
 </header>
 
@@ -38,7 +38,7 @@
     <div class="kpis" id="kpis"></div>
     <div class="card">
       <div class="card-head">
-        <h2>資料量變化</h2>
+        <h2>Data volume over time</h2>
         <div class="legend" id="histLegend"></div>
       </div>
       <div class="chart" id="histChart"></div>
@@ -48,26 +48,26 @@
   <section id="search" class="section">
     <div class="card">
       <div class="card-head">
-        <h2>Dataset 搜尋</h2>
+        <h2>Dataset search</h2>
         <div class="head-actions">
-          <button type="button" class="btn ghost" id="resetBtn">清除條件</button>
-          <button type="button" class="btn" id="csvBtn">下載 CSV</button>
+          <button type="button" class="btn ghost" id="resetBtn">Clear filters</button>
+          <button type="button" class="btn" id="csvBtn">Download CSV</button>
         </div>
       </div>
-      <p class="hint">一個 dataset = 模式 × 實驗 × 系集 × 變數（branded）× 頻率 × 區域 × 網格。變數欄可輸入多個關鍵字（以逗號或空白分隔），比對變數名稱與 branded name，例如 <code>tas, pr</code> 或 <code>tavg-u-hxy</code>。</p>
+      <p class="hint">One dataset = source × experiment × member × variable (branded) × frequency × region × grid. The variable box takes one or more keywords (separated by commas or spaces) and matches variable names and branded names, e.g. <code>tas, pr</code> or <code>tavg-u-hxy</code>.</p>
       <form class="filters" id="filters" autocomplete="off" onsubmit="return false">
-        <label class="f-var"><span>變數 variable</span><input type="search" id="f-var" placeholder="tas, pr, tos …" list="varList"></label>
-        <label><span>模式 source</span><select id="f-model"></select></label>
-        <label><span>實驗 experiment</span><select id="f-exp"></select></label>
-        <label><span>頻率 frequency</span><select id="f-freq"></select></label>
-        <label><span>系集 member</span><select id="f-member"></select></label>
-        <label><span>區域 region</span><select id="f-region"></select></label>
-        <label><span>本地狀態</span><select id="f-status">
-          <option value="">全部</option>
-          <option value="complete">完整</option>
-          <option value="partial">部分</option>
-          <option value="missing">未下載</option>
-          <option value="notcomplete">未完整（部分＋未下載）</option>
+        <label class="f-var"><span>Variable</span><input type="search" id="f-var" placeholder="tas, pr, tos …" list="varList"></label>
+        <label><span>Source</span><select id="f-model"></select></label>
+        <label><span>Experiment</span><select id="f-exp"></select></label>
+        <label><span>Frequency</span><select id="f-freq"></select></label>
+        <label><span>Member</span><select id="f-member"></select></label>
+        <label><span>Region</span><select id="f-region"></select></label>
+        <label><span>Status on site</span><select id="f-status">
+          <option value="">All</option>
+          <option value="complete">Complete</option>
+          <option value="partial">Partial</option>
+          <option value="missing">Not yet</option>
+          <option value="notcomplete">Not complete (partial + not yet)</option>
         </select></label>
         <datalist id="varList"></datalist>
       </form>
@@ -75,16 +75,16 @@
       <div class="table-wrap">
         <table class="results" id="results">
           <thead><tr>
-            <th data-k="model">模式</th>
-            <th data-k="exp">實驗</th>
-            <th data-k="member">系集</th>
-            <th data-k="freq">頻率</th>
-            <th data-k="var">變數</th>
-            <th data-k="region">區域</th>
-            <th data-k="grid">網格</th>
-            <th data-k="files" class="num">檔案（本地/全部）</th>
-            <th data-k="sz" class="num">大小</th>
-            <th data-k="status">狀態</th>
+            <th data-k="model">Source</th>
+            <th data-k="exp">Experiment</th>
+            <th data-k="member">Member</th>
+            <th data-k="freq">Freq.</th>
+            <th data-k="var">Variable</th>
+            <th data-k="region">Region</th>
+            <th data-k="grid">Grid</th>
+            <th data-k="files" class="num">Files (on site / all)</th>
+            <th data-k="sz" class="num">Size</th>
+            <th data-k="status">Status</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -96,30 +96,30 @@
   <section id="matrix" class="section">
     <div class="card">
       <div class="card-head">
-        <h2>模式 × 實驗：完整 dataset 比例</h2>
+        <h2>Source × Experiment: share of complete datasets</h2>
         <div class="scale" id="matrixScale"></div>
       </div>
-      <p class="hint">格子內是本地完整的 dataset 比例；滑過可看詳細數字，點一下會把該模式與實驗帶入上方搜尋。空白代表 ESGF 上沒有這個組合。</p>
+      <p class="hint">Each cell shows the percentage of datasets that are complete on site. Hover for details; click to load that source and experiment into the search above. Blank cells: the combination is not on ESGF.</p>
       <div class="table-wrap"><table class="matrix" id="matrixTable"></table></div>
     </div>
   </section>
 
   <section id="nodes" class="section">
     <div class="card">
-      <div class="card-head"><h2>ESGF 資料節點</h2></div>
+      <div class="card-head"><h2>ESGF data nodes</h2></div>
       <div class="table-wrap"><table class="plain" id="nodeTable"></table></div>
     </div>
   </section>
 
   <section id="about" class="section">
     <div class="card about">
-      <h2>說明</h2>
+      <h2>About</h2>
       <ul>
-        <li>ESGF 清單：每天 03:50 / 15:50 查詢 ESGF-NG（<code>discovery.west.esgf.io</code>，collection CMIP7），範圍是 hackathon 的 17 個實驗、yr / fx / mon / day。</li>
-        <li>「完整」表示該 dataset 在 ESGF 上的所有檔案都已在本地並通過 SHA256 檢查；「部分」表示只有部分檔案。</li>
-        <li>本地狀態由下載紀錄推算，每輪最多實際檢查 20,000 個新檔案，其餘當作未下載，所以本地數字可能略為低估。</li>
-        <li>大小以 1024 進位（TB = 2<sup>40</sup> bytes）。</li>
-        <li>資料放在國網中心（NCHC），依 CEDA 的目錄結構：<code>CMIP7/&lt;activity&gt;/&lt;institution&gt;/&lt;source&gt;/&lt;experiment&gt;/&lt;member&gt;/&lt;region&gt;/&lt;frequency&gt;/&lt;variable&gt;/&lt;branding&gt;/&lt;grid&gt;/&lt;version&gt;</code>。</li>
+        <li>The ESGF file list is refreshed twice a day (03:50 and 15:50 Taipei time, UTC+8) from ESGF-NG (<code>discovery.west.esgf.io</code>, collection CMIP7), covering the 17 hackathon experiments at yr / fx / mon / day frequency.</li>
+        <li><b>Complete</b>: every file of the dataset listed on ESGF is on site and has passed its SHA256 check. <b>Partial</b>: only some of its files are on site.</li>
+        <li>On-site status is derived from the download logs; at most 20,000 new files are checked on disk per update and the rest are counted as not yet downloaded, so on-site figures may be slightly low.</li>
+        <li>Sizes use binary units (1 TB = 2<sup>40</sup> bytes).</li>
+        <li>The data are stored at the National Center for High-performance Computing (NCHC), Taiwan, in the CEDA directory layout: <code>CMIP7/&lt;activity&gt;/&lt;institution&gt;/&lt;source&gt;/&lt;experiment&gt;/&lt;member&gt;/&lt;region&gt;/&lt;frequency&gt;/&lt;variable&gt;/&lt;branding&gt;/&lt;grid&gt;/&lt;version&gt;</code>.</li>
       </ul>
     </div>
   </section>
