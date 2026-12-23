@@ -1,4 +1,4 @@
-# CMIP7 Hackathon Data Archive — status & dataset search
+# 2027 CLIVAR CMIP7 Hackathon Data Archive (Taipei Node)
 
 Static page (GitHub Pages) showing what the CMIP7 hackathon mirror at NCHC holds compared with ESGF,
 with a dataset search by variable, experiment, source (model), frequency, member and region.

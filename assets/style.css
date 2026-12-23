@@ -194,3 +194,4 @@ table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
   .stamp { text-align: left; }
   .card { padding: 14px; }
 }
+.masthead h1 .node { color: var(--brand-sky); font-weight: 600; white-space: nowrap; }
