@@ -337,6 +337,7 @@
       sortRows(); renderTable();
     }));
     /* row details: DRS path + file list, loaded per source/experiment on first click */
+    const ARCHIVE_ROOT = "/mnt/lama/data/";
     const shardCache = new Map();
     const loadShard = (model, exp) => {
       const k = model + "/" + exp;
@@ -360,14 +361,14 @@
         const ent = sh[[v("member"), v("freq"), v("var"), v("brand"), v("region"), v("grid")].join("|")];
         if (!ent) { box.innerHTML = `<div class="loading">No file list for this dataset yet (it appears after the next update).</div>`; return; }
         const [inst, ver, files] = ent;
-        const path = ["CMIP7", v("act"), inst, v("model"), v("exp"), v("member"), v("region"), v("freq"), v("var"), v("brand"), v("grid"), ver].join("/") + "/";
+        const path = ARCHIVE_ROOT + ["CMIP7", v("act"), inst, v("model"), v("exp"), v("member"), v("region"), v("freq"), v("var"), v("brand"), v("grid"), ver].join("/") + "/";
         const pre = [v("var"), v("brand"), v("freq"), v("region"), v("grid"), v("model"), v("exp"), v("member")].join("_");
         const names = files.map((f) => (f[0][0] === "=" ? f[0].slice(1) : pre + f[0] + ".nc"));
         const nOn = files.reduce((n, f) => n + f[1], 0);
         box.innerHTML = `<div class="det-path"><span class="det-lab">Path</span><code id="detPath">${esc(path)}</code>
             <button type="button" class="btn ghost sm" data-copy="path">Copy path</button>
             <button type="button" class="btn ghost sm" data-copy="names">Copy file names</button></div>
-          <div class="det-sum">${fmtN(files.length)} file${files.length === 1 ? "" : "s"} · ${fmtN(nOn)} on site · relative to the archive root; <code>latest</code> links to the newest version</div>
+          <div class="det-sum">${fmtN(files.length)} file${files.length === 1 ? "" : "s"} · ${fmtN(nOn)} on site · <code>latest</code> links to the newest version</div>
           <div class="det-files"><table><thead><tr><th>File name</th><th class="num">Size</th><th>On site</th></tr></thead><tbody>${files.map((f, i) =>
             `<tr><td class="mono">${esc(names[i])}</td><td class="num">${fmtSize(f[2])}</td><td>${f[1] ? '<span class="badge complete">Yes</span>' : '<span class="badge missing">Not yet</span>'}</td></tr>`).join("")}</tbody></table></div>`;
         box.querySelectorAll("button[data-copy]").forEach((b) => b.addEventListener("click", (ev) => {
