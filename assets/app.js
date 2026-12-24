@@ -304,9 +304,9 @@
       const tb = $("#results tbody");
       if (!filtered.length) { tb.innerHTML = `<tr><td colspan="10" class="empty">No matching datasets. Try relaxing the filters.</td></tr>`; $("#pager").innerHTML = ""; return; }
       const a = st.page * PAGE, page = filtered.slice(a, a + PAGE);
-      tb.innerHTML = page.map((r) => {
+      tb.innerHTML = page.map((r, j) => {
         const s = statusOf(r);
-        return `<tr><td>${esc(dims.model[r[C.model]])}</td><td>${esc(dims.exp[r[C.exp]])}</td><td>${esc(dims.member[r[C.member]])}</td>
+        return `<tr class="ds" data-i="${a + j}" tabindex="0" aria-expanded="false" title="Show path and files"><td>${esc(dims.model[r[C.model]])}</td><td>${esc(dims.exp[r[C.exp]])}</td><td>${esc(dims.member[r[C.member]])}</td>
           <td>${esc(dims.freq[r[C.freq]])}</td><td class="var"><b>${esc(dims.var[r[C.var]])}</b><span>_${esc(dims.brand[r[C.brand]])}</span></td>
           <td>${esc(dims.region[r[C.region]])}</td><td>${esc(dims.grid[r[C.grid]])}</td>
           <td class="num">${fmtN(r[C.nl])} / ${fmtN(r[C.nf])}</td><td class="num">${fmtSize(r[C.sz])}</td>
@@ -336,6 +336,56 @@
       if (st.sort === k) st.asc = !st.asc; else { st.sort = k; st.asc = !(k === "sz" || k === "files"); }
       sortRows(); renderTable();
     }));
+    /* row details: DRS path + file list, loaded per source/experiment on first click */
+    const shardCache = new Map();
+    const loadShard = (model, exp) => {
+      const k = model + "/" + exp;
+      if (!shardCache.has(k)) shardCache.set(k, fetch(`data/files/${encodeURIComponent(model)}/${encodeURIComponent(exp)}.json`, { cache: "no-cache" })
+        .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .catch((e) => { shardCache.delete(k); throw e; }));
+      return shardCache.get(k);
+    };
+    function toggleDetail(tr) {
+      const open = tr.nextElementSibling && tr.nextElementSibling.classList.contains("detail") ? tr.nextElementSibling : null;
+      document.querySelectorAll("#results tr.detail").forEach((x) => { x.previousElementSibling.setAttribute("aria-expanded", "false"); x.previousElementSibling.classList.remove("open"); x.remove(); });
+      if (open) return;
+      const r = filtered[+tr.dataset.i];
+      const v = (k) => dims[k][r[C[k]]];
+      const det = document.createElement("tr");
+      det.className = "detail";
+      det.innerHTML = `<td colspan="10"><div class="det-box"><div class="loading">Loading file list…</div></div></td>`;
+      tr.after(det); tr.classList.add("open"); tr.setAttribute("aria-expanded", "true");
+      const box = det.querySelector(".det-box");
+      loadShard(v("model"), v("exp")).then((sh) => {
+        const ent = sh[[v("member"), v("freq"), v("var"), v("brand"), v("region"), v("grid")].join("|")];
+        if (!ent) { box.innerHTML = `<div class="loading">No file list for this dataset yet (it appears after the next update).</div>`; return; }
+        const [inst, ver, files] = ent;
+        const path = ["CMIP7", v("act"), inst, v("model"), v("exp"), v("member"), v("region"), v("freq"), v("var"), v("brand"), v("grid"), ver].join("/") + "/";
+        const pre = [v("var"), v("brand"), v("freq"), v("region"), v("grid"), v("model"), v("exp"), v("member")].join("_");
+        const names = files.map((f) => (f[0][0] === "=" ? f[0].slice(1) : pre + f[0] + ".nc"));
+        const nOn = files.reduce((n, f) => n + f[1], 0);
+        box.innerHTML = `<div class="det-path"><span class="det-lab">Path</span><code id="detPath">${esc(path)}</code>
+            <button type="button" class="btn ghost sm" data-copy="path">Copy path</button>
+            <button type="button" class="btn ghost sm" data-copy="names">Copy file names</button></div>
+          <div class="det-sum">${fmtN(files.length)} file${files.length === 1 ? "" : "s"} · ${fmtN(nOn)} on site · relative to the archive root; <code>latest</code> links to the newest version</div>
+          <div class="det-files"><table><thead><tr><th>File name</th><th class="num">Size</th><th>On site</th></tr></thead><tbody>${files.map((f, i) =>
+            `<tr><td class="mono">${esc(names[i])}</td><td class="num">${fmtSize(f[2])}</td><td>${f[1] ? '<span class="badge complete">Yes</span>' : '<span class="badge missing">Not yet</span>'}</td></tr>`).join("")}</tbody></table></div>`;
+        box.querySelectorAll("button[data-copy]").forEach((b) => b.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const txt = b.dataset.copy === "path" ? path : names.join("\n") + "\n";
+          const done = () => { const t = b.textContent; b.textContent = "Copied"; setTimeout(() => (b.textContent = t), 1200); };
+          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, () => {});
+          else { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); }
+        }));
+      }).catch((e) => { box.innerHTML = `<div class="loading">Could not load the file list (${esc(e.message)}).</div>`; });
+    }
+    $("#results tbody").addEventListener("click", (ev) => {
+      if (ev.target.closest("tr.detail")) return;
+      const tr = ev.target.closest("tr.ds"); if (tr) toggleDetail(tr);
+    });
+    $("#results tbody").addEventListener("keydown", (ev) => {
+      if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches("tr.ds")) { ev.preventDefault(); toggleDetail(ev.target); }
+    });
     $("#pager").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-p]"); if (!b || b.disabled) return; st.page = +b.dataset.p; renderTable(); $("#results").scrollIntoView({ block: "nearest" }); });
     $("#resetBtn").addEventListener("click", () => { for (const k of ["var", "model", "exp", "freq", "member", "region", "status"]) st[k] = ""; fVar.value = ""; fStatus.value = ""; st.page = 0; run(); });
     $("#csvBtn").addEventListener("click", () => {

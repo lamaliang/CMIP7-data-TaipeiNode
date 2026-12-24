@@ -212,3 +212,23 @@ table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
   .logobar .lg-cmip { height: 40px; }
   .logobar .lg-nchc { height: 28px; }
 }
+
+/* dataset row details (path + file list) */
+.results tr.ds { cursor: pointer; }
+.results tr.ds:focus-visible { outline: 2px solid var(--brand-sky); outline-offset: -2px; }
+.results tr.ds.open, .results tr.ds.open:hover { background: var(--surface-2); }
+.results tr.ds td:first-child::before { content: "▸"; display: inline-block; width: 14px; color: var(--muted); transition: transform .12s; }
+.results tr.ds.open td:first-child::before { transform: rotate(90deg); color: var(--accent); }
+.results tr.detail > td { background: var(--surface-2); padding: 0 10px 12px 24px; white-space: normal; }
+.det-box { border-left: 3px solid var(--accent); padding: 10px 0 0 12px; }
+.det-path { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.det-lab { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.det-path code { font-family: "Source Code Pro", ui-monospace, monospace; font-size: 12.5px; word-break: break-all; background: var(--surface); padding: 2px 6px; }
+.btn.sm { font-size: 12.5px; padding: 3px 9px; }
+.det-sum { font-size: 12.5px; color: var(--ink-2); margin: 6px 0 8px; }
+.det-files { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.det-files table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.det-files th { position: sticky; top: 0; background: var(--surface-2); text-align: left; font-weight: 600; color: var(--ink-2); padding: 5px 10px; border-bottom: 1px solid var(--line); }
+.det-files td { padding: 4px 10px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.det-files .mono { font-family: "Source Code Pro", ui-monospace, monospace; }
+.det-files .num { text-align: right; font-variant-numeric: tabular-nums; }
