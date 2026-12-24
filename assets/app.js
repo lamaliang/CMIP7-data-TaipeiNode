@@ -73,7 +73,7 @@
       kpi("Data volume on site", `${fmtTB(T[6])} <small>/ ${fmtTB(T[5])} TB</small>`, `${fmtPct(T[6], T[5])} · ${grow}`, seg(T[6], 0, T[5])),
       kpi("Complete datasets", `${fmtN(T[1])} <small>/ ${fmtN(T[0])}</small>`, `${fmtPct(T[1], T[0])} · partial ${fmtN(T[2])}`, seg(T[1], T[2], T[0])),
       kpi("Files", `${fmtN(T[4])} <small>/ ${fmtN(T[3])}</small>`, `${fmtPct(T[4], T[3])}`, seg(T[4], 0, T[3])),
-      kpi("Variables (branded × frequency)", `${fmtN(T[8])} <small>/ ${fmtN(T[7])}</small>`, "with at least one complete dataset", seg(T[8], 0, T[7])),
+      kpi("Branded variables × frequency", `${fmtN(T[8])} <small>/ ${fmtN(T[7])}</small>`, "with at least one complete dataset", seg(T[8], 0, T[7])),
     ].join("");
   }
   function kpi(lab, val, det, bar) {
@@ -174,8 +174,8 @@
         <div class="row"><span>Complete datasets</span><span>${fmtN(c[3])} / ${fmtN(c[2])} (${fmtPct(c[3], c[2])})</span></div>
         <div class="row"><span>Partial</span><span>${fmtN(c[4])}</span></div>
         <div class="row"><span>Volume</span><span>${fmtTB(c[8])} / ${fmtTB(c[7])} TB</span></div>
-        <div class="row"><span>Members (complete / all)</span><span>${c[12]} / ${c[11]}</span></div>
-        <div class="row"><span>Variables (complete / all)</span><span>${c[10]} / ${c[9]}</span></div>`, ev.clientX, ev.clientY);
+        <div class="row"><span>Variants (complete / all)</span><span>${c[12]} / ${c[11]}</span></div>
+        <div class="row"><span>Branded variables (complete / all)</span><span>${c[10]} / ${c[9]}</span></div>`, ev.clientX, ev.clientY);
     });
     tbl.addEventListener("mouseleave", hideTip);
     tbl.addEventListener("click", (ev) => {
@@ -202,12 +202,13 @@
     const F = ["model", "exp", "freq", "member", "region"]; // select facets
     const sel = Object.fromEntries(F.map((k) => [k, $("#f-" + k)]));
     const fVar = $("#f-var"), fStatus = $("#f-status");
-    const labels = { model: "All sources", exp: "All experiments", freq: "All frequencies", member: "All members", region: "All regions" };
+    const labels = { model: "All sources", exp: "All experiments", freq: "All frequencies", member: "All variants", region: "All regions" };
     const order = Object.fromEntries(F.map((k) => [k, dims[k].map((_, i) => i).sort((a, b) => natural(dims[k][a], dims[k][b]))]));
     // frequency in a sensible order
     const fo = ["yr", "fx", "mon", "day"]; order.freq.sort((a, b) => (fo.indexOf(dims.freq[a]) + 99) % 99 - (fo.indexOf(dims.freq[b]) + 99) % 99);
     $("#varList").innerHTML = dims.var.slice().sort(natural).map((v) => `<option value="${esc(v)}">`).join("");
 
+    const URLK = { member: "variant" }; // URL parameter names (old ?member= links still work)
     const st = { var: "", model: "", exp: "", freq: "", member: "", region: "", status: "", sort: "model", asc: true, page: 0 };
     const PAGE = 50;
     let filtered = [];
@@ -216,7 +217,7 @@
 
     // URL -> state
     const qp = new URLSearchParams(location.search);
-    for (const k of ["var", "model", "exp", "freq", "member", "region", "status"]) if (qp.get(k)) st[k] = qp.get(k);
+    for (const k of ["var", "model", "exp", "freq", "member", "region", "status"]) { const v = qp.get(URLK[k] || k) || qp.get(k); if (v) st[k] = v; }
 
     function varMatcher() {
       const toks = st.var.toLowerCase().split(/[\s,]+/).filter(Boolean);
@@ -321,7 +322,7 @@
 
     function syncUrl() {
       const p = new URLSearchParams();
-      for (const k of ["var", "model", "exp", "freq", "member", "region", "status"]) if (st[k]) p.set(k, st[k]);
+      for (const k of ["var", "model", "exp", "freq", "member", "region", "status"]) if (st[k]) p.set(URLK[k] || k, st[k]);
       const q = p.toString();
       history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
     }
@@ -338,10 +339,10 @@
     $("#pager").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-p]"); if (!b || b.disabled) return; st.page = +b.dataset.p; renderTable(); $("#results").scrollIntoView({ block: "nearest" }); });
     $("#resetBtn").addEventListener("click", () => { for (const k of ["var", "model", "exp", "freq", "member", "region", "status"]) st[k] = ""; fVar.value = ""; fStatus.value = ""; st.page = 0; run(); });
     $("#csvBtn").addEventListener("click", () => {
-      const head = ["activity", "source_id", "experiment_id", "member_id", "frequency", "variable_id", "branding", "region", "grid", "data_node", "files", "files_local", "size_bytes", "status"];
+      const head = ["activity_id", "source_id", "experiment_id", "variant_label", "frequency", "variable_id", "branding_suffix", "branded_variable", "region", "grid_label", "data_node", "files", "files_local", "size_bytes", "status"];
       const lines = [head.join(",")];
       for (const r of filtered) lines.push([dims.act[r[C.act]], dims.model[r[C.model]], dims.exp[r[C.exp]], dims.member[r[C.member]], dims.freq[r[C.freq]],
-        dims.var[r[C.var]], dims.brand[r[C.brand]], dims.region[r[C.region]], dims.grid[r[C.grid]], dims.host[r[C.host]],
+        dims.var[r[C.var]], dims.brand[r[C.brand]], dims.var[r[C.var]] + "_" + dims.brand[r[C.brand]], dims.region[r[C.region]], dims.grid[r[C.grid]], dims.host[r[C.host]],
         r[C.nf], r[C.nl], r[C.sz], statusOf(r)].join(","));
       const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "cmip7_datasets.csv"; a.click();

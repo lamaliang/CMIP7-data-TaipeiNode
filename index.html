@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 CLIVAR CMIP7 Hackathon Data Archive (Taipei Node)</title>
-<meta name="description" content="CMIP7 data held at the Taipei node of the 2027 CLIVAR CMIP7 Hackathon, compared with ESGF. Search datasets by variable, experiment, source, frequency and member.">
+<meta name="description" content="CMIP7 data held at the Taipei node of the 2027 CLIVAR CMIP7 Hackathon, compared with ESGF. Search datasets by variable, experiment, source, frequency and variant.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
@@ -65,13 +65,13 @@
           <button type="button" class="btn" id="csvBtn">Download CSV</button>
         </div>
       </div>
-      <p class="hint">One dataset = source × experiment × member × variable (branded) × frequency × region × grid. The variable box takes one or more keywords (separated by commas or spaces) and matches variable names and branded names, e.g. <code>tas, pr</code> or <code>tavg-u-hxy</code>.</p>
+      <p class="hint">One dataset = <code>source_id</code> × <code>experiment_id</code> × <code>variant_label</code> × <code>branded_variable</code> × <code>frequency</code> × <code>region</code> × <code>grid_label</code>. The variable box takes one or more keywords (separated by commas or spaces) and matches <code>variable_id</code> and <code>branded_variable</code>, e.g. <code>tas, pr</code> or <code>tavg-u-hxy</code>.</p>
       <form class="filters" id="filters" autocomplete="off" onsubmit="return false">
         <label class="f-var"><span>Variable</span><input type="search" id="f-var" placeholder="tas, pr, tos …" list="varList"></label>
         <label><span>Source</span><select id="f-model"></select></label>
         <label><span>Experiment</span><select id="f-exp"></select></label>
         <label><span>Frequency</span><select id="f-freq"></select></label>
-        <label><span>Member</span><select id="f-member"></select></label>
+        <label><span>Variant</span><select id="f-member"></select></label>
         <label><span>Region</span><select id="f-region"></select></label>
         <label><span>Status on site</span><select id="f-status">
           <option value="">All</option>
@@ -88,11 +88,11 @@
           <thead><tr>
             <th data-k="model">Source</th>
             <th data-k="exp">Experiment</th>
-            <th data-k="member">Member</th>
-            <th data-k="freq">Freq.</th>
-            <th data-k="var">Variable</th>
+            <th data-k="member">Variant</th>
+            <th data-k="freq">Frequency</th>
+            <th data-k="var">Branded variable</th>
             <th data-k="region">Region</th>
-            <th data-k="grid">Grid</th>
+            <th data-k="grid">Grid label</th>
             <th data-k="files" class="num">Files (on site / all)</th>
             <th data-k="sz" class="num">Size</th>
             <th data-k="status">Status</th>
