@@ -37,9 +37,8 @@
   </div>
   <nav class="tabs wrap" aria-label="Sections">
     <a href="#overview">Overview</a>
-    <a href="#search">Search</a>
     <a href="#matrix">Source × Experiment</a>
-    <a href="#nodes">Data nodes</a>
+    <a href="#search">Search</a>
     <a href="#about">About</a>
   </nav>
 </header>
@@ -47,12 +46,16 @@
 <main class="wrap">
   <section id="overview" class="section">
     <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section id="matrix" class="section">
     <div class="card">
       <div class="card-head">
-        <h2>Data volume over time</h2>
-        <div class="legend" id="histLegend"></div>
+        <h2>Source × Experiment: share of complete datasets</h2>
+        <div class="scale" id="matrixScale"></div>
       </div>
-      <div class="chart" id="histChart"></div>
+      <p class="hint">Each cell shows the percentage of datasets that are complete on site. Hover for details; click to load that source and experiment into the search below. Blank cells: the combination is not on ESGF.</p>
+      <div class="table-wrap"><table class="matrix" id="matrixTable"></table></div>
     </div>
   </section>
 
@@ -104,24 +107,6 @@
     </div>
   </section>
 
-  <section id="matrix" class="section">
-    <div class="card">
-      <div class="card-head">
-        <h2>Source × Experiment: share of complete datasets</h2>
-        <div class="scale" id="matrixScale"></div>
-      </div>
-      <p class="hint">Each cell shows the percentage of datasets that are complete on site. Hover for details; click to load that source and experiment into the search above. Blank cells: the combination is not on ESGF.</p>
-      <div class="table-wrap"><table class="matrix" id="matrixTable"></table></div>
-    </div>
-  </section>
-
-  <section id="nodes" class="section">
-    <div class="card">
-      <div class="card-head"><h2>ESGF data nodes</h2></div>
-      <div class="table-wrap"><table class="plain" id="nodeTable"></table></div>
-    </div>
-  </section>
-
   <section id="about" class="section">
     <div class="card about">
       <h2>About</h2>
@@ -130,7 +115,7 @@
         <li><b>Complete</b>: every file of the dataset listed on ESGF is on site and has passed its SHA256 check. <b>Partial</b>: only some of its files are on site.</li>
         <li>On-site status is derived from the download logs; at most 20,000 new files are checked on disk per update and the rest are counted as not yet downloaded, so on-site figures may be slightly low.</li>
         <li>Sizes use binary units (1 TB = 2<sup>40</sup> bytes).</li>
-        <li>The data are stored at the National Center for High-performance Computing (NCHC), Taiwan, in the CEDA directory layout: <code>CMIP7/&lt;activity&gt;/&lt;institution&gt;/&lt;source&gt;/&lt;experiment&gt;/&lt;member&gt;/&lt;region&gt;/&lt;frequency&gt;/&lt;variable&gt;/&lt;branding&gt;/&lt;grid&gt;/&lt;version&gt;</code>.</li>
+        <li>The data are stored at the National Center for High-performance Computing (NCHC), Taiwan, in the CEDA directory layout: <code>CMIP7/&lt;activity_id&gt;/&lt;institution_id&gt;/&lt;source_id&gt;/&lt;experiment_id&gt;/&lt;variant_label&gt;/&lt;region&gt;/&lt;frequency&gt;/&lt;variable_id&gt;/&lt;branding_suffix&gt;/&lt;grid_label&gt;/&lt;version&gt;</code>.</li>
       </ul>
     </div>
   </section>

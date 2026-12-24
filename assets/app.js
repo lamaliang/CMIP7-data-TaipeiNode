@@ -37,9 +37,9 @@
   ]).then(([S, D]) => {
     renderStamp(S);
     renderKpis(S);
-    renderHistory(S);
+    if ($("#histChart")) renderHistory(S);
     renderMatrix(S);
-    renderNodes(S);
+    if ($("#nodeTable")) renderNodes(S);
     initSearch(D);
   }).catch((e) => {
     $("#stamp").textContent = "Failed to load data";
