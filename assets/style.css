@@ -195,3 +195,20 @@ table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
   .card { padding: 14px; }
 }
 .masthead h1 .node { color: var(--brand-sky); font-weight: 600; white-space: nowrap; }
+
+/* partner logo bar (logos are positive artwork, so the bar stays white in both themes) */
+.logobar { background: #fff; border-bottom: 1px solid #dfe5ec; }
+.logobar-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+.logo-group { display: flex; align-items: center; gap: 12px 22px; flex-wrap: wrap; }
+.logobar img { display: block; height: 44px; width: auto; }
+.logobar .lg-clivar { height: 46px; }
+.logobar .lg-cmip { height: 50px; }
+.logobar .lg-nchc { height: 38px; }
+.logobar .lg-seal { height: 46px; }
+@media (max-width: 640px) {
+  .logobar-inner, .logo-group { justify-content: center; }
+  .logobar img { height: 34px; }
+  .logobar .lg-clivar, .logobar .lg-seal { height: 36px; }
+  .logobar .lg-cmip { height: 40px; }
+  .logobar .lg-nchc { height: 28px; }
+}
